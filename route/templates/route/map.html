@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel route map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    html, body, #map { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+    #summary { position: absolute; z-index: 1000; top: 10px; right: 10px; background: #fff; color: #111;
+               max-width: 280px; padding: 10px 14px; border-radius: 6px; box-shadow: 0 1px 6px #0004; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="summary"></div>
+  {{ trip|json_script:"trip-data" }}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const trip = JSON.parse(document.getElementById("trip-data").textContent);
+    const map = L.map("map");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, attribution: '&copy; OpenStreetMap contributors | Some station positions <a href="https://www.geoapify.com/">powered by Geoapify</a>'
+    }).addTo(map);
+    const line = L.geoJSON(trip.route).addTo(map);
+    map.fitBounds(line.getBounds(), {padding: [30, 30]});
+
+    // textContent, never innerHTML: station names come from a data file
+    function lines(values) {
+      const box = document.createElement("div");
+      for (const value of values) box.appendChild(document.createElement("div")).textContent = value;
+      return box;
+    }
+    L.circleMarker([trip.start.lat, trip.start.lon], {color: "green", radius: 9}).bindTooltip("Start").addTo(map);
+    L.circleMarker([trip.finish.lat, trip.finish.lon], {color: "black", radius: 9}).bindTooltip("Finish").addTo(map);
+    trip.fuel_stops.forEach((stop, i) => {
+      L.marker([stop.pin.lat, stop.pin.lon]).addTo(map)
+        .bindTooltip(String(i + 1), {permanent: true, direction: "top"})
+        .bindPopup(lines([
+          `${i + 1}. ${stop.name}`, `${stop.address}, ${stop.city}, ${stop.state}`,
+          `Mile ${stop.mile_marker}`, `$${stop.price_per_gallon} x ${stop.gallons} gal = $${stop.cost_usd}`
+        ]));
+    });
+    const tank = trip.starting_fuel;  // the station whose price the starting tank is charged at
+    if (tank) {
+      const popup = lines([
+        "Not a stop: starting fuel is priced here",
+        `Station: ${tank.name}`, `Location: ${tank.address}, ${tank.city}, ${tank.state}`,
+        `${tank.gallons} gal used from your full tank x $${tank.price_per_gallon} = $${tank.cost_usd}`
+      ]);
+      popup.children[1].style.fontWeight = popup.children[2].style.fontWeight = "bold";
+      L.circleMarker([tank.lat, tank.lon], {color: "#d9480f", fillOpacity: 0.9, radius: 6}).addTo(map)
+        .bindTooltip("Price reference (not a stop)", {permanent: true, direction: "bottom"})
+        .bindPopup(popup);
+    }
+    document.getElementById("summary").appendChild(lines([
+      `${trip.distance_miles} miles, ${trip.duration_hours} h`,
+      ...(trip.distance_via_stops_miles ? [`${trip.distance_via_stops_miles} miles through the fuel stops`] : []),
+      `${trip.fuel_stops.length} fuel stops, ${trip.total_gallons_purchased} gallons`,
+      `Total fuel cost: $${trip.total_fuel_cost_usd}`,
+      ...(tank ? [`Includes ${tank.gallons} gal from the starting tank, $${tank.cost_usd}, priced at ${tank.name}, ${tank.city} ($${tank.price_per_gallon}/gal)`] : []),
+      ...trip.notes
+    ]));
+  </script>
+</body>
+</html>
