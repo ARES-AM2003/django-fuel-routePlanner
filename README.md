@@ -28,7 +28,13 @@ A Django API that takes a start and finish in the USA and returns the driving ro
 
 ## Quick start
 
-You need Python 3.12 or newer, Docker with Compose, and the fuel price file.
+You need Python 3.12 or newer, Docker with Compose, and the fuel price file. The script sets everything up and starts the server:
+
+```bash
+./run.sh path/to/fuel-prices-for-be-assessment.csv
+```
+
+Later runs need only `./run.sh`. To do the same by hand:
 
 ```bash
 python3 -m venv .venv
