@@ -1,0 +1,207 @@
+{
+  "info": {
+    "name": "Fuel Route API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Short trip: Dallas to Houston",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Dallas%2C%20TX&finish=Houston%2C%20TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Dallas%2C%20TX"
+            },
+            {
+              "key": "finish",
+              "value": "Houston%2C%20TX"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Medium trip: Atlanta to Miami",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Atlanta%2C%20GA&finish=Miami%2C%20FL",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Atlanta%2C%20GA"
+            },
+            {
+              "key": "finish",
+              "value": "Miami%2C%20FL"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Multiple stops: New York to Atlanta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=New%20York%2C%20NY&finish=Atlanta%2C%20GA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New%20York%2C%20NY"
+            },
+            {
+              "key": "finish",
+              "value": "Atlanta%2C%20GA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Long trip: Denver to Nashville",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Denver%2C%20CO&finish=Nashville%2C%20TN",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Denver%2C%20CO"
+            },
+            {
+              "key": "finish",
+              "value": "Nashville%2C%20TN"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cross country: Chicago to Los Angeles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Chicago%2C%20IL&finish=Los%20Angeles%2C%20CA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago%2C%20IL"
+            },
+            {
+              "key": "finish",
+              "value": "Los%20Angeles%2C%20CA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Minimum 10 gallons per stop",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Chicago%2C%20IL&finish=Los%20Angeles%2C%20CA&min_gallons=10",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago%2C%20IL"
+            },
+            {
+              "key": "finish",
+              "value": "Los%20Angeles%2C%20CA"
+            },
+            {
+              "key": "min_gallons",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Error: outside the USA",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Toronto%2C%20ON&finish=Miami%2C%20FL",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Toronto%2C%20ON"
+            },
+            {
+              "key": "finish",
+              "value": "Miami%2C%20FL"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
