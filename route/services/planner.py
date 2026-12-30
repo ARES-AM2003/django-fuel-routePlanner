@@ -118,6 +118,7 @@ def _choose_stops(distance, candidates, initial, units, minimum):
     def drive(costs, miles):
         return costs[miles:] + [unreachable] * min(miles, tank + 1)
 
+    # Go station by station, keeping the cheapest cost for each fuel level.
     cost = [unreachable] * (tank + 1)  # cost[f]: cheapest way to be here with f miles of fuel
     cost[min(int(initial * units), tank)] = 0.0
     position, history = 0, []
@@ -127,6 +128,7 @@ def _choose_stops(distance, candidates, initial, units, minimum):
         per_unit = c.station.price / MILES_PER_GALLON / units
         new, came_from = cost[:], {}
         best, best_fuel = unreachable, None
+        # Try every fuel level we could drive away with: buy here, or drive past.
         for leaving in range(tank + 1):  # fuel when leaving the pump
             # fuel on the route that gets us there needing the smallest purchase to leave with `leaving`
             arriving = leaving - least + off
@@ -138,12 +140,14 @@ def _choose_stops(distance, candidates, initial, units, minimum):
         cost = new
         history.append((c, step, off, came_from))
 
+    # Drive on to the finish and pick the cheapest way to arrive.
     cost = drive(cost, end - position)
     fuel = min(range(len(cost)), key=cost.__getitem__, default=None)
     if fuel is None or cost[fuel] == unreachable:
         raise NoStationInRange("No plan fits the range with these detour and minimum purchase settings.")
 
     fuel += end - position
+    # Walk backwards to find which stations that cheapest way used.
     chosen = []
     for c, step, off, came_from in reversed(history):
         if fuel in came_from:
@@ -180,6 +184,8 @@ def _price(distance, chosen, initial):
         legs = _legs(distance, chosen)
         fuel = initial - chosen[0].mile - chosen[0].off_route
         bought = []
+        # At each stop: if a cheaper station is within range, buy just enough to reach it.
+        # Otherwise fill the tank. Near the finish, buy only what is needed.
         for i, stop in enumerate(chosen):
             ahead, target = 0.0, MAX_RANGE_MILES
             for j in range(i, len(chosen)):

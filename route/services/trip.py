@@ -88,11 +88,14 @@ class PlanTrip:
         within 25 miles of the start, or of the nearest one if there is none that close.
         A number: that many gallons are already in the tank and cost nothing.
         """
+        # 1. Find the two places and get the road between them.
         origin, destination = self.geocoder.locate(start), self.geocoder.locate(finish)
         route = self.routes.get_route(origin, destination)
+        # 2. Keep only the stations near that road.
         stations = self.stations.all()
         samples = sample(route.points, SAMPLE_MILES)
         candidates = stations_along(samples, stations, route.distance_miles)
+        # 3. Decide what fuel we set off with, and its price.
         start_at, notes, starting_fuel = start_station(origin, stations), [], None
         if start_fuel is None:
             station = (start_at or nearest_station(origin, stations))[0]
@@ -106,6 +109,7 @@ class PlanTrip:
         elif not (start_at or candidates or start_fuel) and route.distance_miles <= MAX_RANGE_MILES:
             start_at = nearest_station(origin, stations)
             notes.append("No station near this route. Fuel is priced at the station nearest to the start.")
+        # 4. Choose where to stop and how much to buy.
         stops = plan_stops(
             route.distance_miles,
             candidates,
@@ -119,6 +123,7 @@ class PlanTrip:
                 f"No station within {START_SEARCH_MILES} miles of the start. Fuel for the first "
                 f"{stops[0].mile:.0f} miles is priced at the first station on the route."
             )
+        # 5. Draw the route through the chosen stops, for the map.
         drawn, via_miles = route.points, None
         road = simplify(route.points)  # within metres of the full line, and much quicker to search
         pins = tuple(waypoint(stop.station.location, road) for stop in stops)

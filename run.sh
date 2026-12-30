@@ -5,7 +5,7 @@ set -euo pipefail
 prices=data/fuel-prices-for-be-assessment.csv
 given=${1:+$(realpath "$1")}
 cd "$(dirname "$0")"
-[ -z "$given" ] || [ "$given" = "$(realpath -m $prices)" ] || cp "$given" $prices
+[ -z "$given" ] || [ "$given" -ef "$prices" ] || cp "$given" $prices
 
 fail() { echo "$1" >&2; exit 1; }
 [ -f $prices ] || fail "Fuel price file missing. Run: ./run.sh path/to/fuel-prices-for-be-assessment.csv"

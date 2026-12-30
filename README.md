@@ -271,8 +271,7 @@ City and station data are loaded when the server starts. The routing calls use e
 
 ## Limitations
 
-- Station positions were not verified against highway names.
-- Routing is for cars, not trucks.
+- Station positions are estimated, since the price file has no coordinates; about one in five is only the city centre.
 - A route may pass through Canada, where no stops are chosen.
 - A route may include a ferry, and its miles are charged as driving.
 - Coordinates just across the border, near a US city, are accepted.
